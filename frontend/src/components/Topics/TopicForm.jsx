@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { thunkPostTopic } from '../../store/topics';
 import { useHistory } from 'react-router-dom';
 import { SketchPicker } from 'react-color'
+import ServerErrors from '../UtilityComponents/ServerErrors';
 import "./TopicForm.css"
 
 const TopicForm = () => {
@@ -10,6 +11,7 @@ const TopicForm = () => {
     const [errors, setErrors] = useState({});
     const [color, setColor] = useState('#ffe27a');
     const [hasSubmitted, setHasSubmitted] = useState(false);
+    const [rejected, setRejected] = useState(null);
 
     const dispatch = useDispatch();
     const history = useHistory();
@@ -38,7 +40,7 @@ const TopicForm = () => {
                 setHasSubmitted(false);
                 setErrors({});
             } else {
-                setErrors({ "serverErrors": response });
+                setRejected(response);
             }
         }
     };
@@ -53,7 +55,7 @@ const TopicForm = () => {
         <div className="topic-form-container">
             <form className="topic-form" onSubmit={submitTopic}>
                 <h2>Create a Topic Post</h2>
-                {errors.serverErrors && <p className='errors'>{errors.serverErrors[0]}</p>}
+                <ServerErrors response={rejected} />
                 <label htmlFor="title">Topic Title</label>
                 {hasSubmitted && errors.topic && <p className="errors">{errors.topic}</p>}
                 <input name='topic' value={topic} onChange={e => setTopic(e.target.value)} />

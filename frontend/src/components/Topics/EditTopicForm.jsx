@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { thunkEditTopic, thunkGetSingleTopic } from "../../store/topics";
 import { useHistory, useParams } from "react-router-dom/cjs/react-router-dom.min";
 import { SketchPicker } from 'react-color'
+import ServerErrors from '../UtilityComponents/ServerErrors';
 
 const EditTopicForm = () => {
     const oldTopic = useSelector(state => state.topic.singleTopic)
@@ -11,6 +12,7 @@ const EditTopicForm = () => {
     const [color, setColor] = useState(oldTopic? oldTopic.color : '')
     const [errors, setErrors] = useState({});
     const [hasSubmitted, setHasSubmitted] = useState(false);
+    const [rejected, setRejected] = useState(null);
     const dispatch = useDispatch();
     const history = useHistory();
 
@@ -37,7 +39,6 @@ const EditTopicForm = () => {
     const submitTopic = async (e) => {
         e.preventDefault();
         setHasSubmitted(true)
-        console.log(topic, color)
         if (!Object.keys(errors).length) {
             const formData = new FormData();
             formData.append('topic', topic)
@@ -52,7 +53,7 @@ const EditTopicForm = () => {
                 setHasSubmitted(false);
                 setErrors({});
             } else {
-                setErrors({ "serverErrors": response });
+                setRejected(response);
             }
         }
     }
@@ -66,7 +67,7 @@ const EditTopicForm = () => {
         <div className="topic-form-container">
             <form className="topic-form" onSubmit={submitTopic}>
                 <h2>Create a Topic Post</h2>
-                {errors.serverErrors && <p className='errors'>{errors.serverErrors[0]}</p>}
+                <ServerErrors response={rejected} />
                 <label htmlFor="title">Topic Title</label>
                 {hasSubmitted && errors.topic && <p className="errors">{errors.topic}</p>}
                 <input name='topic' value={topic} onChange={e => setTopic(e.target.value)} />

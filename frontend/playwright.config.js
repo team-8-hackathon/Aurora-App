@@ -4,6 +4,7 @@ const { defineConfig, devices } = require('@playwright/test');
 module.exports = defineConfig({
   testDir: './tests',
   retries: 0,
+  timeout: 15000,
   use: {
     ...devices['Desktop Chrome'],
     baseURL: process.env.BASE_URL || 'http://localhost:5001',
