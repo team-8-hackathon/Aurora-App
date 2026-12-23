@@ -90,7 +90,7 @@ The Aurora app is a website designed to inform about the upcoming Aurora Mental 
 * Start Postgres: `docker compose -f docker-compose.dev.yml up -d --wait`
 * Create a Python 3.12 environment: `python3.12 -m venv .venv && source .venv/bin/activate`
 * Install the dependencies: `pip install -r requirements-dev.txt`
-* Set up the database: `flask db upgrade && flask seed all`
+* Set up the database: `flask release migrate && flask release seed`
 * Start the backend server: `flask run`
 * Run the tests: `pytest`
 ### From the frontend directory: `cd frontend/`

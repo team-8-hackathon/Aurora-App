@@ -1,6 +1,6 @@
 from flask_wtf import FlaskForm
 from wtforms import StringField
-from wtforms.validators import DataRequired, ValidationError
+from wtforms.validators import DataRequired, Length, ValidationError
 import re
 
 def isHex(form, field):
@@ -11,5 +11,5 @@ def isHex(form, field):
        raise ValidationError('Color is not a valid hex code')
 
 class TopicForm(FlaskForm):
-    topic = StringField('Topic Name', validators=[DataRequired()])
+    topic = StringField('Topic Name', validators=[DataRequired(), Length(max=255)])
     color = StringField('color', validators=[isHex])

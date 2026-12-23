@@ -8,7 +8,7 @@ class SplashParagraph(db.Model):
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     title = db.Column(db.String(200), nullable=False)
     header = db.Column(db.String(250), nullable=False)
-    paragraph = db.Column(db.String(250), nullable=False)
+    paragraph = db.Column(db.String(1000), nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.now)
 
     def to_dict(self):

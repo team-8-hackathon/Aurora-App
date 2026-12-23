@@ -64,3 +64,21 @@ def admin_client(client, admin):
     )
     assert r.status_code == 200
     return client
+
+
+@pytest.fixture
+def set_revision(app_ctx):
+    """Pretend the database is at another migration. None means never migrated."""
+
+    def write(revision):
+        with db.engine.begin() as conn:
+            conn.execute(text("DELETE FROM alembic_version"))
+            if revision:
+                conn.execute(
+                    text("INSERT INTO alembic_version VALUES (:r)"), {"r": revision}
+                )
+
+    with db.engine.connect() as conn:
+        original = conn.execute(text("SELECT version_num FROM alembic_version")).scalar()
+    yield write
+    write(original)
