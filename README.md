@@ -112,6 +112,12 @@ Aurora's original server has been retired. Run it locally with the steps below.
 
 Mailchimp sign-ups are paused.
 
+## KUBERNETES
+
+[aurora-platform](https://github.com/freddyrendon/aurora-platform) runs Aurora on a local
+Kubernetes cluster, with automatic deploys and a preview site for pull requests labelled
+`preview`.
+
 ## DOCKER IMAGE
 
 Every change to `main` publishes `ghcr.io/team-8-hackathon/aurora-app`, tagged with the
