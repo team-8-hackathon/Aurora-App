@@ -1,4 +1,4 @@
-from app.models import db, Admin, environment, SCHEMA
+from app.models import db, Admin
 from sqlalchemy.sql import text
 
 
@@ -9,9 +9,6 @@ def seed_admin():
     db.session.commit()
 
 def unseed_admin():
-    if environment == "production":
-        db.session.execute(f"TRUNCATE table {SCHEMA}.admins RESTART IDENTITY CASCADE;")
-    else:
-        db.session.execute(text("DELETE FROM admins"))
+    db.session.execute(text("DELETE FROM admins"))
         
     db.session.commit()

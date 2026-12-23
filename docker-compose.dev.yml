@@ -1,0 +1,22 @@
+# Local Postgres. Development uses `aurora`; tests wipe `aurora_test`.
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: aurora
+      POSTGRES_PASSWORD: aurora
+      POSTGRES_DB: aurora
+    ports:
+      - "5434:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aurora -d aurora_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+    configs:
+      - source: create-test-db
+        target: /docker-entrypoint-initdb.d/create-test-db.sql
+
+configs:
+  create-test-db:
+    content: CREATE DATABASE aurora_test;

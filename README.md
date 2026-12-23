@@ -86,12 +86,13 @@ The Aurora app is a website designed to inform about the upcoming Aurora Mental 
 ## INSTALLATION (LOCAL)
 * `git clone https://github.com/team-8-hackathon/hackathon.git`
 ### From the root directory
-* Create a .env file and copy the contents of the .env.example into it, it will be missing secret keys
-* Enter virtual environment shell: `pipenv shell`
-* Install the dependencies: `pipenv install`
+* Copy the settings: `cp .env.example .env`
+* Start Postgres: `docker compose -f docker-compose.dev.yml up -d --wait`
+* Create a Python 3.12 environment: `python3.12 -m venv .venv && source .venv/bin/activate`
+* Install the dependencies: `pip install -r requirements-dev.txt`
+* Set up the database: `flask db upgrade && flask seed all`
 * Start the backend server: `flask run`
-* Initialize the database: `flask db init && flask db upgrade`
-* Seed the database: `flask seed all` to unseed use `flask seed undo`
+* Run the tests: `pytest`
 ### From the frontend directory: `cd frontend/`
 * Install the dependencies: `npm install`
 * Start the server: `npm start`

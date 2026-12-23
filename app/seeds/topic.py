@@ -1,4 +1,4 @@
-from app.models import db, Topic, environment, SCHEMA
+from app.models import db, Topic
 from sqlalchemy.sql import text
 
 #add topic tabs
@@ -24,9 +24,6 @@ def seed_topics():
     db.session.commit()
 
 def unseed_topics():
-    if environment == "production":
-        db.session.execute(f"TRUNCATE table {SCHEMA}.topics RESTART IDENTITY CASCADE;")
-    else:
-        db.session.execute(text("DELETE FROM topics"))
+    db.session.execute(text("DELETE FROM topics"))
         
     db.session.commit()

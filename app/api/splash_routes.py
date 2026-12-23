@@ -12,7 +12,7 @@ def get_all_splash():
     """
     Get all splash paragraphs
     """
-    splashes = SplashParagraph.query.all()
+    splashes = SplashParagraph.query.order_by(SplashParagraph.id).all()
 
     return {"paragraphs": [splash.to_dict() for splash in splashes]}
 

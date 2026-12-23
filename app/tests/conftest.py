@@ -1,0 +1,66 @@
+import os
+
+TEST_DATABASE_URL = os.environ.get(
+    "TEST_DATABASE_URL", "postgresql://aurora:aurora@localhost:5434/aurora_test"
+)
+os.environ["DATABASE_URL"] = TEST_DATABASE_URL
+os.environ["SECRET_KEY"] = "test-only"
+
+import pytest
+from flask_migrate import upgrade
+from sqlalchemy import text
+from sqlalchemy.engine import make_url
+
+from app import app as flask_app
+from app.models import Admin, db
+
+if not make_url(TEST_DATABASE_URL).database.endswith("_test"):
+    raise RuntimeError("Tests wipe the database, so its name must end in _test")
+
+
+@pytest.fixture(scope="session", autouse=True)
+def schema():
+    with flask_app.app_context():
+        with db.engine.begin() as conn:
+            conn.execute(text("DROP SCHEMA public CASCADE"))
+            conn.execute(text("CREATE SCHEMA public"))
+        upgrade()
+
+
+@pytest.fixture(autouse=True)
+def app_ctx(schema):
+    with flask_app.app_context():
+        yield
+        db.session.remove()
+        tables = ", ".join(t.name for t in db.metadata.sorted_tables)
+        with db.engine.begin() as conn:
+            conn.execute(text(f"TRUNCATE {tables} RESTART IDENTITY CASCADE"))
+
+
+@pytest.fixture
+def runner():
+    return flask_app.test_cli_runner()
+
+
+@pytest.fixture
+def client():
+    client = flask_app.test_client()
+    client.get("/api/auth/")  # sets the CSRF cookie the forms need
+    return client
+
+
+@pytest.fixture
+def admin():
+    admin = Admin(username="tester", password="test-pass")
+    db.session.add(admin)
+    db.session.commit()
+    return admin
+
+
+@pytest.fixture
+def admin_client(client, admin):
+    r = client.post(
+        "/api/auth/login", data={"username": "tester", "password": "test-pass"}
+    )
+    assert r.status_code == 200
+    return client

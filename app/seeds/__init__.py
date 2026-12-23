@@ -1,5 +1,5 @@
 from flask.cli import AppGroup
-from app.models.db import db, environment, SCHEMA
+from app.models.db import db
 from .admin import seed_admin, unseed_admin
 from .topic import seed_topics, unseed_topics
 from .blog import seed_blog, unseed_blog

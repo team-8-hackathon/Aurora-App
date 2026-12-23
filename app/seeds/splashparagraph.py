@@ -1,4 +1,4 @@
-from app.models import db, SplashParagraph, environment, SCHEMA
+from app.models import db, SplashParagraph
 from sqlalchemy.sql import text
 
 def seed_splashparagraphs():
@@ -15,9 +15,6 @@ def seed_splashparagraphs():
     db.session.commit()
 
 def unseed_paragraphs():
-    if environment == "production":
-        db.session.execute(f"TRUNCATE table {SCHEMA}.splashparagraphs RESTART IDENTITY CASCADE;")
-    else:
-        db.session.execute(text("DELETE FROM splashparagraphs"))
+    db.session.execute(text("DELETE FROM splashparagraphs"))
 
     db.session.commit()

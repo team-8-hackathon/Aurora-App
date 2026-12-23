@@ -1,4 +1,4 @@
-from app.models import db, Blog, environment, SCHEMA
+from app.models import db, Blog
 from sqlalchemy.sql import text
 
 def seed_blog():
@@ -91,9 +91,6 @@ def seed_blog():
 
 
 def unseed_blog():
-    if environment == "production":
-        db.session.execute(f"TRUNCATE table {SCHEMA}.blogs RESTART IDENTITY CASCADE;")
-    else:
-        db.session.execute(text("DELETE FROM blogs"))
+    db.session.execute(text("DELETE FROM blogs"))
         
     db.session.commit()
