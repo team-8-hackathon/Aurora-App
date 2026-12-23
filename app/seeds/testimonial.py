@@ -1,4 +1,4 @@
-from app.models import db, Testimonial, environment, SCHEMA
+from app.models import db, Testimonial
 from sqlalchemy.sql import text
 
 def seed_testimonials():
@@ -47,9 +47,6 @@ def seed_testimonials():
   db.session.commit()
   
 def unseed_testimonials():
-    if environment == "production":
-        db.session.execute(f"TRUNCATE table {SCHEMA}.testimonials RESTART IDENTITY CASCADE;")
-    else:
-        db.session.execute(text("DELETE FROM testimonials"))
+    db.session.execute(text("DELETE FROM testimonials"))
         
     db.session.commit()

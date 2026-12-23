@@ -1,12 +1,9 @@
-from .db import db, environment, SCHEMA
+from .db import db
 from sqlalchemy.orm import validates
 from datetime import datetime
 
 class SplashParagraph(db.Model):
     __tablename__ = "splashparagraphs"
-
-    if environment == "production":
-        __table_args__ = {'schema': SCHEMA}
 
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     title = db.Column(db.String(200), nullable=False)

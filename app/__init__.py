@@ -22,7 +22,10 @@ else:
 
 # Setup login manager
 login = LoginManager(app)
-login.login_view = 'auth.unauthorized'
+
+@login.unauthorized_handler
+def login_required_error():
+    return {'errors': ['Unauthorized']}, 401
 
 @login.user_loader
 def load_user(id):
