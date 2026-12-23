@@ -4,7 +4,7 @@ The Aurora app is a website designed to inform about the upcoming Aurora Mental 
 
 <br />
 
-[Aurora Live Link](http://52.23.181.75:5001/)
+Aurora's original server has been retired. Run it locally with the steps below.
 <br />
 
 ## Home Page
@@ -29,7 +29,7 @@ The Aurora app is a website designed to inform about the upcoming Aurora Mental 
 
 <br />
 
-![](https://skillicons.dev/icons?i=py,flask,js,react,redux,sqlite,docker,aws,git,github,githubactions,html,css)
+![](https://skillicons.dev/icons?i=py,flask,js,react,redux,postgres,docker,aws,git,github,githubactions,html,css)
 
 <br />
 
@@ -84,7 +84,7 @@ The Aurora app is a website designed to inform about the upcoming Aurora Mental 
 # Team-8-Hackathon
 
 ## INSTALLATION (LOCAL)
-* `git clone https://github.com/team-8-hackathon/hackathon.git`
+* `git clone https://github.com/team-8-hackathon/Aurora-App.git`
 ### From the root directory
 * Copy the settings: `cp .env.example .env`
 * Start Postgres: `docker compose -f docker-compose.dev.yml up -d --wait`
@@ -98,3 +98,25 @@ The Aurora app is a website designed to inform about the upcoming Aurora Mental 
 * Start the server: `npm start`
 * visit http://localhost:3000/
 
+## SETTINGS
+
+| Name | Needed | What it does |
+|---|---|---|
+| `SECRET_KEY` | Always | Signs login sessions |
+| `DATABASE_URL` | Always | Postgres address, `postgresql://...` |
+| `ADMIN_USERNAME`, `ADMIN_PASSWORD` | For the first `flask release seed` | Creates the first admin |
+| `S3_BUCKET`, `S3_KEY`, `S3_SECRET` | To upload images | Any S3-compatible storage |
+| `S3_ENDPOINT_URL` | If storage is not AWS | Storage address |
+| `FORCE_HTTPS` | No | `true` sends visitors to HTTPS |
+| `SQL_ECHO` | No | `true` logs every query |
+
+Mailchimp sign-ups are paused.
+
+## DOCKER IMAGE
+
+Every change to `main` publishes `ghcr.io/team-8-hackathon/aurora-app`, tagged with the
+full commit SHA. Add the `preview` label to a pull request to publish one for it too.
+
+* Build it: `docker build -t aurora:dev .`
+* Check it: `docker/smoke.sh aurora:dev`
+* Browser tests: `KEEP=1 docker/smoke.sh aurora:dev`, then `npm run test:browser` in `frontend/`
