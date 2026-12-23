@@ -14,6 +14,7 @@ from .api.subs_routes import subs_routes
 from .api.topic_routes import topic_routes
 from .api.blog_routes import blog_routes
 from .api.auth_routes import auth_routes
+from .api.media_routes import media_routes
 from .api.splash_routes import splash_routes
 
 # The React build is copied to app/static when the image is built
@@ -35,6 +36,7 @@ app.cli.add_command(release_commands)
 app.config.from_object(Config)
 
 app.register_blueprint(health_routes)
+app.register_blueprint(media_routes, url_prefix='/media')
 app.register_blueprint(testimonial_routes, url_prefix='/api/testimonial')
 app.register_blueprint(topic_routes, url_prefix='/api/topics')
 app.register_blueprint(blog_routes, url_prefix='/api/blogs')
@@ -62,7 +64,8 @@ def https_redirect():
 
 @app.after_request
 def inject_csrf_token(response):
-    if request.path not in HEALTH_PATHS:
+    # Images are cached and shared, so they must not carry anyone's cookie
+    if request.path not in HEALTH_PATHS and not request.path.startswith('/media/'):
         response.set_cookie(
             'csrf_token',
             generate_csrf(),
