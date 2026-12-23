@@ -1,6 +1,6 @@
 from flask import Blueprint, request, jsonify
 from flask_login import login_required, current_user
-from app.aws_helpers import upload_file_to_s3, get_unique_filename, remove_file_from_s3
+from app.aws_helpers import upload_file_to_s3, remove_file_from_s3
 # from app.api.auth_routes import validation_errors_to_error_messages
 from app.forms import BlogForm, EditBlogForm
 from app.models import Blog, db, Topic
@@ -45,14 +45,11 @@ def post_blog():
         title = form.data['title']
         body = form.data['body']
         topic_id=form.data['topic_id']
-        thumbnail = form.data['thumbnail']
-        thumbnail.filename = get_unique_filename(thumbnail.filename)
-        upload = upload_file_to_s3(thumbnail)
+        upload = upload_file_to_s3(form.data['thumbnail'])
         if 'url' not in upload:
-            return {"errors": upload}
-        url = str(upload['url'])
+            return {"errors": {"thumbnail": upload['errors']}}, 502
 
-        blog = Blog(title=title, thumbnail=url, body=body, topic_id=topic_id)
+        blog = Blog(title=title, thumbnail=upload['url'], body=body, topic_id=topic_id)
 
         db.session.add(blog)
         db.session.commit()
@@ -72,10 +69,9 @@ def delete_blog(id):
     if not blog:
         return {"errors": "Blog not found"}, 404
     
-    remove_file_from_s3(blog.thumbnail)
-
     db.session.delete(blog)
     db.session.commit()
+    remove_file_from_s3(blog.thumbnail)
 
     return {"message": f'blog id: {blog.id} was deleted'}
 
@@ -97,21 +93,19 @@ def edit_blog(id):
         title = form.data['title']
         body = form.data['body']
         topic_id = form.data['topic_id']
+        replaced = None
         if form.data['thumbnail']:
-            thumbnail = form.data['thumbnail']
-            thumbnail.filename = get_unique_filename(thumbnail.filename)
-            upload = upload_file_to_s3(thumbnail)
-            
+            upload = upload_file_to_s3(form.data['thumbnail'])
             if 'url' not in upload:
-                return {"errors": upload}
-            url = str(upload['url'])
-            remove_file_from_s3(blog.thumbnail)
-            blog.thumbnail = url
+                return {"errors": {"thumbnail": upload['errors']}}, 502
+            replaced = blog.thumbnail
+            blog.thumbnail = upload['url']
 
         blog.title = title
         blog.body = body
         blog.topic_id = topic_id
         blog.updated_at = datetime.now()
         db.session.commit()
+        remove_file_from_s3(replaced)
         return blog.to_dict()
     return {'errors': form.errors}, 401
