@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { thunkEditParagraph, thunkGetAllParagraphs } from "../../store/splashpage";
 import { useModal } from "../../context/Modal";
+import ServerErrors from "../UtilityComponents/ServerErrors";
 import './EditSplashPage.css';
 
 const EditSplashPage = ({ section }) => {
@@ -9,6 +10,7 @@ const EditSplashPage = ({ section }) => {
     const [header, setHeader] = useState(section.header);
     const [paragraph, setParagraph] = useState(section.paragraph);
     const [title, setTitle] = useState(section.title);
+    const [rejected, setRejected] = useState(null);
     const { closeModal } = useModal();
 
     // console.log('PARAGRAPHARR:', section)
@@ -30,7 +32,8 @@ const EditSplashPage = ({ section }) => {
         newSection.append('header', header)
         newSection.append('paragraph', paragraph)
 
-        await dispatch(thunkEditParagraph(section.id, newSection))
+        const response = await dispatch(thunkEditParagraph(section.id, newSection))
+        if (!response.id) return setRejected(response)
         closeModal()
         dispatch(thunkGetAllParagraphs())
     }
@@ -83,6 +86,7 @@ const EditSplashPage = ({ section }) => {
                         name='paragraph'
                     />
                 </div>
+                <ServerErrors response={rejected} />
                 <div className="edit-splash-submit-container">
                     <button className="edit-splash-submit-button" type='submit'>Edit</button>
                 </div>

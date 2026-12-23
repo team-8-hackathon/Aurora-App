@@ -12,6 +12,8 @@ import { useHistory } from "react-router-dom/cjs/react-router-dom.min";
 import { thunkPostBlog } from "../../store/blog";
 import { thunkGetAllTopics } from "../../store/topics";
 import { AiFillFileImage } from 'react-icons/ai'
+import ServerErrors from '../UtilityComponents/ServerErrors';
+import { IMAGE_TYPES, imageProblem } from '../../utils/images';
 import './BlogComponents.css'
 
 
@@ -21,6 +23,8 @@ const BlogForm = () => {
     const [topic, setTopic] = useState('')
     const [body, setBody] = useState('')
     const [hasSubmitted, setHasSubmitted] = useState(false)
+    const [rejected, setRejected] = useState(null)
+    const [imageError, setImageError] = useState(null)
     const [errors, setErrors] = useState({})
     const [previewImage, setPreviewImage] = useState()
     const topics = useSelector(state => state.topic.topics)
@@ -29,8 +33,12 @@ const BlogForm = () => {
     const history = useHistory();
 
     const getFile = (e) => {
-        setPreviewImage(URL.createObjectURL(e.target.files[0]))
-        setThumbnail(e.target.files[0])
+        const file = e.target.files[0]
+        if (!file) return
+        const problem = imageProblem(file)
+        setImageError(problem)
+        setPreviewImage(problem ? undefined : URL.createObjectURL(file))
+        setThumbnail(problem ? '' : file)
     }
 
     const editor = useEditor({
@@ -79,7 +87,7 @@ const BlogForm = () => {
             if (response.id) {
                 history.push(`/admin/blogs/${response.id}`)
             } else {
-                setErrors({ "serverErrors": response })
+                setRejected(response)
             }
         }
     }
@@ -106,8 +114,9 @@ const BlogForm = () => {
                 </select>
 
                 <label className="file-upload">
-                {hasSubmitted && errors.thumbnail && <p className="errors">{errors.thumbnail}</p>}
-                <input id="file-upload" name="thumbnail" type='file' accept='image/*' onChange={getFile} /><AiFillFileImage style={{'color': '#00283d', 'fontSize': '1.5rem'}} />&nbsp;&nbsp;{!thumbnail && <p>Add thumbnail</p>}{thumbnail && <p>{thumbnail.name}</p>}</label>
+                {imageError && <p className="errors" role="alert">{imageError}</p>}
+                {hasSubmitted && !imageError && errors.thumbnail && <p className="errors">{errors.thumbnail}</p>}
+                <input id="file-upload" name="thumbnail" type='file' accept={IMAGE_TYPES} onChange={getFile} /><AiFillFileImage style={{'color': '#00283d', 'fontSize': '1.5rem'}} />&nbsp;&nbsp;{!thumbnail && <p>Add thumbnail</p>}{thumbnail && <p>{thumbnail.name}</p>}</label>
                 {previewImage && <img className="blog-preview-image" src={previewImage} alt='thumbnail'/>}
 
                 {hasSubmitted && errors.body && <p className="errors">{errors.body}</p>}
@@ -115,6 +124,7 @@ const BlogForm = () => {
                     <EditorMenuBar editor={editor} />
                     <EditorContent id="text-content" editor={editor} />
                 </div>
+                <ServerErrors response={rejected} />
                 <div className="button-container">
                     <button className='blog-post-button cancel' type='button' onClick={handleCancel}>Cancel</button>
                     <button className="blog-post-button submit">Post Blog</button>

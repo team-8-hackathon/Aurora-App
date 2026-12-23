@@ -4,6 +4,8 @@ import StarRating from "./StarRating";
 import { useDispatch } from "react-redux";
 import { useParams, useHistory } from "react-router-dom";
 import { thunkCreateTestimonial } from "../../../store/testimonial";
+import ServerErrors from "../../UtilityComponents/ServerErrors";
+import { IMAGE_TYPES, imageProblem } from "../../../utils/images";
 
 function TestimonialForm() {
   const dispatch = useDispatch();
@@ -17,10 +19,15 @@ function TestimonialForm() {
   const [stars, setStars] = useState(0);
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const [errors, setErrors] = useState({});
-  // onChange={e => setThumbnail(e.target.files[0])}
+  const [rejected, setRejected] = useState(null);
+  const [imageError, setImageError] = useState(null);
   function getFile(e) {
-    setPreviewImg(URL.createObjectURL(e.target.files[0]));
-    setProfile_pic(e.target.files[0]);
+    const file = e.target.files[0];
+    if (!file) return;
+    const problem = imageProblem(file);
+    setImageError(problem);
+    setPreviewImg(problem ? "" : URL.createObjectURL(file));
+    setProfile_pic(problem ? "" : file);
   }
 
   useEffect(() => {
@@ -49,7 +56,7 @@ function TestimonialForm() {
       const response = await dispatch(thunkCreateTestimonial(formData));
       if (response.id) history.push("/");
       else {
-        setErrors({ serverErrors: response });
+        setRejected(response);
       }
     }
   };
@@ -78,7 +85,7 @@ function TestimonialForm() {
             type="file"
             id="img"
             name="img"
-            accept="image/*"
+            accept={IMAGE_TYPES}
             onChange={getFile}
             className="pic-input"
             placeholder="Set Pic"
@@ -87,6 +94,7 @@ function TestimonialForm() {
           <label htmlFor="img" className="custom-file-upload">
             Upload Image
           </label>
+          {imageError && <p className="errors" role="alert">{imageError}</p>}
           <div className="test-form-stars">
             <StarRating onSetStars={setStars} />
             {hasSubmitted && errors.stars && <p className="errors">{errors.stars}</p>}
@@ -131,6 +139,7 @@ function TestimonialForm() {
           </div>
         </div>
       </div>
+      <ServerErrors response={rejected} />
       <button className="form-btn">Submit</button>
     </form>
   );

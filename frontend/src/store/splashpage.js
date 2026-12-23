@@ -29,6 +29,9 @@ export const thunkEditParagraph = (paragraphId, updatedParagraph) => async dispa
     if (response.ok) {
         const newParagraph = await response.json();
         dispatch(editSplashPage(newParagraph))
+        return newParagraph
+    } else {
+        return await response.json()
     }
 }
 
