@@ -15,7 +15,7 @@ def get_all_blogs():
     """
     Get all blogs
     """
-    blogs = Blog.query.order_by(Blog.created_at.desc()).all()
+    blogs = Blog.query.order_by(Blog.created_at.desc(), Blog.id.desc()).all()
 
     return {'blogs': [blog.to_dict() for blog in blogs]}
 

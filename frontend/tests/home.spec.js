@@ -26,3 +26,12 @@ test('admin can log in and see subscribers are off', async ({ page }) => {
   await page.goto('/admin/subs');
   await expect(page.getByText('Mailchimp is not configured.')).toBeVisible();
 });
+
+test('page recovers when its script is missing during an upgrade', async ({ page }) => {
+  let missing = 1;
+  await page.route('**/static/js/main.*.js', (route) =>
+    missing-- > 0 ? route.fulfill({ status: 404, body: '{}' }) : route.continue()
+  );
+  await page.goto('/');
+  await expect(page.getByText('Feel better with Aurora')).toBeVisible();
+});

@@ -120,3 +120,14 @@ def test_deleting_starter_blog_skips_storage(admin_client, topic, broken_s3):
     db.session.add(blog)
     db.session.commit()
     assert admin_client.delete(f"/api/blogs/{blog.id}/delete").status_code == 200
+
+
+def test_huge_upload_is_rejected(client, bucket):
+    data = {
+        "first_name": "A", "last_name": "B", "stars": 5, "body": "Good",
+        "profile_pic": (io.BytesIO(b"x" * (11 * 1024 * 1024)), "me.png"),
+    }
+    r = client.post("/api/testimonial/new", data=data)
+    assert r.status_code == 413
+    assert r.json == {"errors": ["Images must be smaller than 10 MB."]}
+    assert Testimonial.query.count() == 0

@@ -71,6 +71,18 @@ ok "admin can log in"
 [ "$(docker exec aurora-smoke-app id -u)" = 10001 ] || fail "runs as the wrong user"
 ok "runs as user 10001"
 
+docker pause aurora-smoke-db >/dev/null
+for _ in $(seq 20); do curl -s -m 8 -o /dev/null "$url/api/topics/" & done
+sleep 1
+slowest=$(for _ in $(seq 10); do curl -s -m 5 -o /dev/null -w '%{http_code} %{time_total}\n' "$url/healthz" || true; done | sort -k2 -n | tail -1)
+frozen=$(curl -s -m 6 -o /dev/null -w '%{http_code}' "$url/readyz" || true)
+docker unpause aurora-smoke-db >/dev/null
+wait
+awk -v s="$slowest" 'BEGIN { split(s, a, " "); exit !(a[1] == 200 && a[2] < 2) }' || fail "health check with a frozen database: $slowest"
+[ "$frozen" = 503 ] || fail "ready with a frozen database: $frozen"
+wait_for /readyz 200
+ok "stays healthy while the database is frozen, then recovers (slowest check: ${slowest#* }s)"
+
 start=$SECONDS
 docker stop -t 20 aurora-smoke-app >/dev/null
 [ $((SECONDS - start)) -lt 10 ] || fail "slow to stop"

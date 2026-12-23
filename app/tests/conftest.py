@@ -82,3 +82,48 @@ def set_revision(app_ctx):
         original = conn.execute(text("SELECT version_num FROM alembic_version")).scalar()
     yield write
     write(original)
+
+
+@pytest.fixture
+def freezable_db(app_ctx, monkeypatch):
+    """Route the app through a proxy that can stop passing data, like a hung server."""
+    import socket
+    import threading
+    from sqlalchemy import create_engine
+
+    target = make_url(TEST_DATABASE_URL)
+    running = threading.Event()
+    running.set()
+    listener = socket.create_server(("127.0.0.1", 0))
+    sockets = [listener]
+
+    def pump(source, sink):
+        try:
+            while data := source.recv(65536):
+                running.wait()
+                sink.sendall(data)
+        except OSError:
+            pass
+
+    def accept():
+        while True:
+            try:
+                inbound, _ = listener.accept()
+                outbound = socket.create_connection((target.host, target.port or 5432))
+            except OSError:
+                return
+            sockets.extend([inbound, outbound])
+            for pair in [(inbound, outbound), (outbound, inbound)]:
+                threading.Thread(target=pump, args=pair, daemon=True).start()
+
+    threading.Thread(target=accept, daemon=True).start()
+    engine = create_engine(
+        target.set(host="127.0.0.1", port=listener.getsockname()[1]),
+        **flask_app.config["SQLALCHEMY_ENGINE_OPTIONS"],
+    )
+    monkeypatch.setitem(db._app_engines[flask_app], None, engine)
+    yield running
+    running.set()
+    engine.dispose()
+    for s in sockets:
+        s.close()

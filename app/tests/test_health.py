@@ -86,3 +86,23 @@ def test_https_redirect_when_enabled(client, force_https):
 def test_health_checks_set_no_cookies():
     r = app.test_client().get("/healthz")
     assert "Set-Cookie" not in r.headers
+
+
+def test_readyz_when_database_freezes(client, freezable_db):
+    assert client.get("/readyz").status_code == 200
+    freezable_db.clear()
+    for _ in range(2):  # the second check must not queue behind the first
+        start = time.monotonic()
+        r = client.get("/readyz")
+        assert time.monotonic() - start < 5
+        assert r.status_code == 503
+        assert r.json["reason"] == "database"
+    freezable_db.set()
+    deadline = time.monotonic() + 5
+    while client.get("/readyz").status_code != 200:
+        assert time.monotonic() < deadline, "never recovered"
+        time.sleep(0.1)
+
+
+def test_missing_static_file_is_404(client):
+    assert client.get("/static/js/main.old.js").status_code == 404

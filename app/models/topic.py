@@ -11,7 +11,7 @@ class Topic(db.Model):
     updated_at = db.Column(db.DateTime, default=datetime.now)
 
     #define relationships through the join table blog_topics
-    blogs = db.relationship('Blog', back_populates='topics', cascade="all, delete-orphan")
+    blogs = db.relationship('Blog', back_populates='topics', order_by='Blog.id', cascade="all, delete-orphan")
 
     def to_dict(self):
         return {

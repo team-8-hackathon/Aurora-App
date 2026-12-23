@@ -57,7 +57,7 @@ def upload_file_to_s3(file):
         s3_client().put_object(
             Bucket=bucket_name(),
             Key=key,
-            Body=file.read(),
+            Body=file.stream,
             ContentType=CONTENT_TYPES[ext],
         )
     except STORAGE_ERRORS + (ValueError,) as error:

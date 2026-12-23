@@ -17,6 +17,18 @@
       rel="stylesheet"
     />
     <title>Aurora</title>
+    <script>
+      // During an upgrade this page and its files can come from different
+      // versions. If a file is missing, load the page again, up to 5 times.
+      window.addEventListener('error', function (event) {
+        var file = event.target.src || event.target.href || '';
+        if (!/\/static\/(js|css)\//.test(file)) return;
+        var tries = Number(sessionStorage.getItem('reloads') || 0);
+        if (tries >= 5) return;
+        sessionStorage.setItem('reloads', tries + 1);
+        setTimeout(function () { window.location.reload(); }, 500);
+      }, true);
+    </script>
   </head>
   <body>
     <div id="root"></div>

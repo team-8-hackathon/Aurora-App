@@ -95,9 +95,14 @@ def react_root():
 @app.errorhandler(404)
 def not_found(e):
     """Unknown pages belong to the React app, which has its own router."""
-    if request.path.startswith(('/api/', '/media/')):
+    if request.path.startswith(('/api/', '/media/', '/static/')):
         return {'errors': 'Not found'}, 404
     return react_page()
+
+
+@app.errorhandler(413)
+def too_large(e):
+    return {'errors': ['Images must be smaller than 10 MB.']}, 413
 
 
 def react_page():

@@ -31,6 +31,9 @@ function Root() {
   );
 }
 
+// The app loaded, so reset the reload counter in public/index.html
+sessionStorage.removeItem('reloads');
+
 ReactDOM.render(
   <React.StrictMode>
     <Root />
