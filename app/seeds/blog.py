@@ -1,7 +1,7 @@
-from app.models import db, Blog
-from sqlalchemy.sql import text
+from app.models import Blog
 
-def seed_blog():
+def blogs(topics):
+    """Sample posts for the four starter topics, in the order topics() returns them."""
     title1="Understanding emotional wellness: why it's vital for a balanced life"
     body1="""
     <p>Emotional wellness is a crucial component of overall well-being. It refers to our ability to understand, express, and manage our emotions effectively. When we prioritize our emotional health, we lead more balanced and fulfilling lives.</p>
@@ -71,26 +71,11 @@ def seed_blog():
     <p>Remember, it's perfectly okay to seek help and support for both your emotional wellness and mental health when needed.</p>
 
 """
-    for i in range(2):
-        for j in range(4):
-            topics = ['ew', 'msc', 'rw', 'ww']
-            topic = topics[j]
-            topic_id = j+1
+    posts = []
+    for _ in range(2):
+        for image_prefix, topic in zip(['ew', 'msc', 'rw', 'ww'], topics):
             for k in range(6):
-                url = f'/images/blog-images/{topic}{k+1}.png'
-                if k % 2 == 0:
-                    title = title2
-                    body = body2
-                else:
-                    title = title1
-                    body = body1
-                blog = Blog(title=title, thumbnail=url, body=body, topic_id=topic_id)
-                db.session.add(blog)
-                db.session.commit()
-
-
-
-def unseed_blog():
-    db.session.execute(text("DELETE FROM blogs"))
-        
-    db.session.commit()
+                title, body = (title2, body2) if k % 2 == 0 else (title1, body1)
+                url = f'/images/blog-images/{image_prefix}{k+1}.png'
+                posts.append(Blog(title=title, thumbnail=url, body=body, topics=topic))
+    return posts

@@ -1,8 +1,7 @@
-from app.models import db, Testimonial
-from sqlalchemy.sql import text
+from app.models import Testimonial
 
-def seed_testimonials():
-  testimonials = [ Testimonial(
+def testimonials():
+  return [ Testimonial(
       first_name='Gabe',
       last_name='Reiter',
       stars=5,
@@ -43,10 +42,3 @@ def seed_testimonials():
       favorited=True
     )
   ]
-  db.session.add_all(testimonials)
-  db.session.commit()
-  
-def unseed_testimonials():
-    db.session.execute(text("DELETE FROM testimonials"))
-        
-    db.session.commit()

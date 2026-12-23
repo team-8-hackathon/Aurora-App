@@ -5,7 +5,7 @@ from flask_sqlalchemy import SQLAlchemy
 from flask_cors import CORS
 from flask_migrate import Migrate
 from flask_wtf.csrf import CSRFProtect, generate_csrf
-from .seeds import seed_commands
+from .release import release_commands
 from .models import db, Admin
 from .api.testimonial_routes import testimonial_routes
 from .config import Config
@@ -31,8 +31,7 @@ def login_required_error():
 def load_user(id):
     return Admin.query.get(int(id))
 
-# Tell flask about our seed commands
-app.cli.add_command(seed_commands)
+app.cli.add_command(release_commands)
 
 app.config.from_object(Config)
 
@@ -117,4 +116,3 @@ def react_root(path):
 @app.errorhandler(404)
 def not_found(e):
     return app.send_static_file('index.html')
-

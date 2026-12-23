@@ -1,9 +1,8 @@
-from app.models import db, Topic
-from sqlalchemy.sql import text
+from app.models import Topic
 
 #add topic tabs
-def seed_topics():
-    topics =[Topic(
+def topics():
+    return [Topic(
         topic="Emotional Wellness 101",
         color="#ffe27a"
         ),
@@ -20,10 +19,3 @@ def seed_topics():
         color="#f4a182"
         )
         ]
-    db.session.add_all(topics)
-    db.session.commit()
-
-def unseed_topics():
-    db.session.execute(text("DELETE FROM topics"))
-        
-    db.session.commit()
