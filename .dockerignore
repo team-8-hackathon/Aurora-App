@@ -1,4 +1,14 @@
+# Send only what the image needs
+*
+!app
+!migrations
+!requirements.txt
+!frontend
+app/static
+app/tests
 frontend/node_modules
-.venv
-.DS_Store
-appserver.pem
+frontend/build
+frontend/tests
+**/__pycache__
+**/.env*
+**/*.pem
