@@ -18,4 +18,4 @@ COPY --from=frontend /frontend/build/ app/static/
 # A number, so Kubernetes can confirm it is not root
 USER 10001
 EXPOSE 5001
-CMD ["gunicorn", "--bind=0.0.0.0:5001", "--workers=2", "--worker-tmp-dir=/dev/shm", "--access-logfile=-", "--graceful-timeout=30", "app:app"]
+CMD ["gunicorn", "--bind=0.0.0.0:5001", "--workers=2", "--worker-class=gthread", "--threads=16", "--worker-tmp-dir=/dev/shm", "--access-logfile=-", "--graceful-timeout=30", "app:app"]

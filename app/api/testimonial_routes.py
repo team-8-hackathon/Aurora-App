@@ -10,7 +10,7 @@ testimonial_routes = Blueprint('testimonial', __name__)
 
 @testimonial_routes.route('/')
 def get_testimonials():
-     testimonials = Testimonial.query.order_by(Testimonial.stars.desc()).all()
+     testimonials = Testimonial.query.order_by(Testimonial.stars.desc(), Testimonial.id).all()
     #  testimonials = testimonials[0:4]
      return {'testimonials': [testimonial.to_dict() for testimonial in testimonials]}, 200
 
