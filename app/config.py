@@ -24,3 +24,5 @@ class Config:
         "pool_pre_ping": True,
         "connect_args": {"connect_timeout": 3},
     }
+    # Turn on only behind a proxy that serves HTTPS
+    FORCE_HTTPS = enabled("FORCE_HTTPS")
