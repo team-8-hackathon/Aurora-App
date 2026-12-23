@@ -7,7 +7,6 @@
     "@emotion/styled": "^11.11.0",
     "@mui/material": "^5.14.15",
     "@mui/x-data-grid": "^6.17.0",
-    "@playwright/test": "^1.39.0",
     "@testing-library/jest-dom": "^5.17.0",
     "@testing-library/react": "^11.2.7",
     "@testing-library/user-event": "^12.8.3",
@@ -24,7 +23,6 @@
     "fuse.js": "^7.0.0",
     "html-react-parser": "^4.2.8",
     "js-cookie": "^3.0.5",
-    "playwright": "^1.39.0",
     "querystring": "^0.2.1",
     "react": "^18.2.0",
     "react-color": "^2.19.3",
@@ -42,6 +40,7 @@
     "start": "react-scripts start",
     "build": "CI=false && react-scripts build",
     "test": "react-scripts test",
+    "test:browser": "playwright test",
     "eject": "react-scripts eject"
   },
   "eslintConfig": {
@@ -60,6 +59,7 @@
     ]
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
     "redux-logger": "^3.0.6"
   },
   "proxy": "http://127.0.0.1:5000"

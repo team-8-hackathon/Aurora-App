@@ -9,3 +9,6 @@ static
 appserver.pem
 cicdkeypair.pem
 .env
+.superpowers/
+test-results/
+playwright-report/
