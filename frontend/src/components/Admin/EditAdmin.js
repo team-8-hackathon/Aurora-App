@@ -23,6 +23,7 @@ const EditAdmin = () => {
     const handleSubmit = async (e) => {
         e.preventDefault()
         setHasSubmitted(true)
+        if (password !== confirmPassword) return
         const response = await dispatch(thunkUpdatePassword(password))
         if(response.errors) {
             setErrors({'serverErrors': response.errors[0]})
@@ -43,7 +44,7 @@ const EditAdmin = () => {
             <form className='login-form' onSubmit={handleSubmit}>
                 {hasSubmitted && errors.password && <p className="errors">{errors.password}</p>}
                 <input className="login-input" type='password' placeholder="password"
-                value={password} onChange={e => setPassword(e.target.value)}/>
+                required value={password} onChange={e => setPassword(e.target.value)}/>
                 <input className="login-input" type='password' placeholder="confirm password"
                 value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)}/>
                 {hasSubmitted && errors.serverErrors && <p className="errors">{errors.serverErrors}</p>}

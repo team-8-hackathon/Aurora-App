@@ -80,7 +80,7 @@ def change_password():
     """
     admin = Admin.query.get(current_user.id)
     if not admin:
-        return {"errors", "Admin not found"}, 404
+        return {"errors": ["Admin not found"]}, 404
     form = EditPassword()
     form['csrf_token'].data = request.cookies['csrf_token']
     if form.validate_on_submit():
@@ -89,7 +89,7 @@ def change_password():
         admin.updated_at = datetime.now()
         db.session.commit()
         return admin.to_dict()
-    return {'errors', validation_errors_to_error_messages(form.errors)}, 401
+    return {'errors': validation_errors_to_error_messages(form.errors)}, 401
 
 
 @auth_routes.route('/add-admin', methods=["POST"])
@@ -108,7 +108,7 @@ def add_admin():
         db.session.add(admin)
         db.session.commit()
         return admin.to_dict()
-    return {'errors', validation_errors_to_error_messages(form.errors)}, 401
+    return {'errors': validation_errors_to_error_messages(form.errors)}, 401
 
 @auth_routes.route('/<int:id>/delete_admin', methods=['DELETE'])
 @login_required
@@ -119,13 +119,9 @@ def delete_admin(id):
 
     admin = Admin.query.get(id)
     if not admin:
-        return {'errors', 'Admin account not found'}, 404
+        return {'errors': ['Admin account not found']}, 404
     elif admin.id != current_user.id:
-        return {'errors', 'Not your account'}, 403
+        return {'errors': ['Not your account']}, 403
     db.session.delete(admin)
     db.session.commit()
-    return {'message', f'Admin id {id}, successfully deleted'}, 
-    
-
-
-
+    return {'message': f'Admin id {id}, successfully deleted'}

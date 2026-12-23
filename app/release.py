@@ -43,12 +43,14 @@ def migrate():
 @release_commands.command("seed")
 def seed():
     """Create the first admin and starter content in a new database."""
-    if Admin.query.first() is None:
+    # Only a new database has no admin. Content an admin deleted must stay deleted.
+    new = Admin.query.first() is None
+    if new:
         db.session.add(
             Admin(username=setting("ADMIN_USERNAME"), password=setting("ADMIN_PASSWORD"))
         )
         click.echo("Created the first admin.")
-    if not any(m.query.first() for m in (Topic, Blog, Testimonial, SplashParagraph)):
+    if new and not any(m.query.first() for m in (Topic, Blog, Testimonial, SplashParagraph)):
         db.session.add_all(starter_content())
         click.echo("Added starter content.")
     db.session.commit()
