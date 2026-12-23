@@ -5,7 +5,6 @@ import { thunkDeleteSub } from "../../store/subs";
 
 import { DataGrid } from '@mui/x-data-grid';
 import Button from '@mui/material/Button';
-import ButtonGroup from '@mui/material/ButtonGroup';
 
 import './subs_list.css'
 
@@ -14,6 +13,7 @@ const GET_ALL_SUBS = "subs/GET_ALL_SUBS"
 
 const SubsList = () => {
   const [subscribers, setSubscribers] = useState([]);
+  const [notConfigured, setNotConfigured] = useState(false);
   const dispatch = useDispatch();
 
   useEffect(() => {
@@ -24,6 +24,8 @@ const SubsList = () => {
             const subscribers = await response.json();
             const subs = subscribers["members"]
             setSubscribers(subs)
+          } else if (response.status === 503) {
+            setNotConfigured(true);
           } else {
             throw new Error('Failed to fetch subscribers');
           }
@@ -83,40 +85,24 @@ const SubsList = () => {
       };
   });
   
-  const handleMailchimpLogin = () => {
-      window.location.href = 'https://login.mailchimp.com/';
-  };
-
-  const handleAddSub = () => {
-    window.location.href = 'https://gmail.us21.list-manage.com/subscribe/post?u=521869c3a8a0a0f310a967b1e&amp;id=8b0b556b44&amp;f_id=0000e9e6f0';
-};
-
   const handleDelete = async (id) => {
     dispatch(thunkDeleteSub(id));
     window.location.reload();
   };
 
+  if (notConfigured) {
+    return (
+      <div>
+        <h4 className='sub-title'>All Subscribers</h4>
+        <p className='subs-not-configured'>Mailchimp is not configured.</p>
+      </div>
+    );
+  }
+
   return (
     <div>
       <h4 className='sub-title'>All Subscribers</h4>
       <div className='subs-container'>
-          <div className='subs-button'>
-            <ButtonGroup variant="contained" aria-label="outlined primary button group">
-              <Button 
-                variant="contained" 
-                color="primary" 
-                onClick={handleMailchimpLogin}>
-                    Mailchimp Dashboard
-              </Button>
-              <Button 
-                variant="contained" 
-                color="primary" 
-                onClick={handleAddSub}>
-                    Add Subscriber
-              </Button>
-            </ButtonGroup>
-          </div>
-
           <div className='subs-table' style={{ height: 650, width: '100%' }}>
               <DataGrid 
                   rows={rows}

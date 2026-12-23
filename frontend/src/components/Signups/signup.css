@@ -59,21 +59,15 @@
     gap: 8px;
     border-radius: 100px;
 }
-.mc-field-group {
-    display: flex;
-    width: 597px;
-    padding: 8px 8px 8px 24px;
-    align-items: center;
-    gap: 8px;
+.signup_paused {
+    padding: 14px 32px;
     border-radius: 100px;
     border: 1px solid var(--primary-70, #00283D);
     background: var(--background-light-1, #FCF3EA);
-}
-#mc_embed_signup {
-    background: #fff;
-    clear: left;
-    font: 14px Helvetica, Arial, sans-serif;
-    width: 600px;
+    color: var(--primary-70, #00283D);
+    font-family: DM Sans;
+    font-size: 16px;
+    text-align: center;
 }
 
 .email {
