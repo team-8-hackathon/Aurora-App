@@ -1,5 +1,5 @@
 import os
-from flask import Flask, request, session, redirect, send_from_directory
+from flask import Flask, request, redirect
 from flask_login import LoginManager
 from flask_sqlalchemy import SQLAlchemy
 from flask_cors import CORS
@@ -9,16 +9,15 @@ from .release import release_commands
 from .models import db, Admin
 from .api.testimonial_routes import testimonial_routes
 from .config import Config
+from .health import HEALTH_PATHS, health_routes
 from .api.subs_routes import subs_routes
 from .api.topic_routes import topic_routes
 from .api.blog_routes import blog_routes
 from .api.auth_routes import auth_routes
 from .api.splash_routes import splash_routes
 
-if os.environ.get('FLASK_ENV') == 'production':
-    app = Flask(__name__, static_folder='/var/www/app/static', static_url_path='')
-else:
-    app = Flask(__name__, static_folder='../react-app/build', static_url_path='/')
+# The React build is copied to app/static when the image is built
+app = Flask(__name__, static_folder='static', static_url_path='')
 
 # Setup login manager
 login = LoginManager(app)
@@ -35,6 +34,7 @@ app.cli.add_command(release_commands)
 
 app.config.from_object(Config)
 
+app.register_blueprint(health_routes)
 app.register_blueprint(testimonial_routes, url_prefix='/api/testimonial')
 app.register_blueprint(topic_routes, url_prefix='/api/topics')
 app.register_blueprint(blog_routes, url_prefix='/api/blogs')
@@ -50,25 +50,25 @@ Migrate(app, db)
 CORS(app)
 
 
-#any request made with http is redirected to https
 @app.before_request
 def https_redirect():
-    if os.environ.get('FLASK_ENV') == 'production':
-        if request.headers.get('X-Forwarded-Proto') == 'http':
-            url = request.url.replace('http://', 'https://', 1)
-            code = 301
-            return redirect(url, code=code)
+    if (
+        app.config['FORCE_HTTPS']
+        and request.path not in HEALTH_PATHS
+        and request.headers.get('X-Forwarded-Proto') == 'http'
+    ):
+        return redirect(request.url.replace('http://', 'https://', 1), code=301)
 
 
 @app.after_request
 def inject_csrf_token(response):
-    response.set_cookie(
-        'csrf_token',
-        generate_csrf(),
-        secure=False if os.environ.get('FLASK_ENV') == 'production' else False,
-        samesite='Strict' if os.environ.get(
-            'FLASK_ENV') == 'production' else None,
-        httponly=True)
+    if request.path not in HEALTH_PATHS:
+        response.set_cookie(
+            'csrf_token',
+            generate_csrf(),
+            secure=app.config['FORCE_HTTPS'],
+            samesite='Strict',
+            httponly=True)
     return response
 
 
@@ -84,35 +84,20 @@ def api_help():
     return route_list
 
 
+@app.route('/')
+def react_root():
+    return react_page()
 
-# @app.route('/', defaults={'path': ''})
-# @app.route('/<path:path>')
-# def react_root(path):
-
-#     if path == 'favicon.ico':
-#         return send_from_directory(app.static_folder, 'favicon.ico')
-
-
-#     elif path.startswith('static/'):
-#         return send_from_directory(app.static_folder, path)
-
-
-#     else:
-#         return send_from_directory(app.static_folder, 'index.html')
-
-
-@app.route('/', defaults={'path': ''})
-@app.route('/<path:path>')
-def react_root(path):
-    """
-    This route will direct to the public directory in our
-    react builds in the production environment for favicon
-    or index.html requests
-    """
-    if path == 'favicon.ico':
-        return app.send_from_directory('build', 'favicon.ico')
-    return app.send_static_file('index.html')
 
 @app.errorhandler(404)
 def not_found(e):
+    """Unknown pages belong to the React app, which has its own router."""
+    if request.path.startswith(('/api/', '/media/')):
+        return {'errors': 'Not found'}, 404
+    return react_page()
+
+
+def react_page():
+    if not os.path.exists(os.path.join(app.static_folder, 'index.html')):
+        return {'errors': 'The frontend has not been built'}, 404
     return app.send_static_file('index.html')
