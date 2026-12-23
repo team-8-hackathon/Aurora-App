@@ -24,6 +24,6 @@
     font-weight: 400;
 }
 
-.subs-button {
-    margin: 1rem;
+.subs-not-configured {
+    text-align: center;
 }
