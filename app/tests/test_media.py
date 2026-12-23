@@ -131,3 +131,43 @@ def test_huge_upload_is_rejected(client, bucket):
     assert r.status_code == 413
     assert r.json == {"errors": ["Images must be smaller than 10 MB."]}
     assert Testimonial.query.count() == 0
+
+
+def stored(bucket):
+    return bucket.list_objects_v2(Bucket="aurora-media").get("Contents", [])
+
+
+def test_post_to_deleted_topic_is_rejected(admin_client, bucket, topic):
+    data = {
+        "title": "Title",
+        "body": "Body",
+        "topic_id": 999,
+        "thumbnail": (io.BytesIO(PNG_BYTES), "photo.png", "image/png"),
+    }
+    r = admin_client.post("/api/blogs/create", data=data)
+    assert r.status_code == 401
+    assert r.json["errors"]["topic_id"] == ["That topic no longer exists."]
+    assert stored(bucket) == []
+
+
+def test_edit_to_deleted_topic_is_rejected(admin_client, bucket, topic):
+    blog_id = post_blog(admin_client, topic).json["id"]
+    data = {"title": "New", "body": "Body", "topic_id": 999}
+    r = admin_client.put(f"/api/blogs/{blog_id}/edit", data=data)
+    assert r.status_code == 401
+    assert r.json["errors"]["topic_id"] == ["That topic no longer exists."]
+
+
+@pytest.mark.parametrize("stars", [-1, 0, 6])
+def test_star_rating_outside_range_is_rejected(client, bucket, stars):
+    data = {
+        "first_name": "Ana",
+        "last_name": "Lee",
+        "stars": stars,
+        "body": "Good",
+        "profile_pic": (io.BytesIO(PNG_BYTES), "me.png", "image/png"),
+    }
+    r = client.post("/api/testimonial/new", data=data)
+    assert r.status_code == 401
+    assert r.json["errors"]
+    assert stored(bucket) == []

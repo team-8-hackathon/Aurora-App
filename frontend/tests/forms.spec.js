@@ -75,3 +75,26 @@ test('topic form shows a rejected save', async ({ page }) => {
   await page.getByRole('button', { name: 'Post topic' }).click();
   await expect(page.getByText('Color is not a valid hex code')).toBeVisible();
 });
+
+test('password form will not save two different passwords', async ({ page }) => {
+  await login(page);
+  // Answered here, so a failing run cannot change the real password
+  let saves = 0;
+  await page.route('**/api/auth/update-password', (route) => {
+    saves += 1;
+    return route.fulfill({ status: 401, json: { errors: ['Refused by the test'] } });
+  });
+  await page.goto('/admin/admin-info');
+  await page.getByRole('button', { name: 'Update Password' }).click();
+  const form = page.locator('.update-admin-form-container');
+  await form.getByPlaceholder('password', { exact: true }).fill('first-one');
+  await form.getByPlaceholder('confirm password').fill('second-one');
+  await form.getByRole('button', { name: 'Update Password' }).click();
+  await expect(form.getByText('Passwords must match')).toBeVisible();
+  expect(saves).toBe(0);
+
+  await form.getByPlaceholder('confirm password').fill('first-one');
+  await form.getByRole('button', { name: 'Update Password' }).click();
+  await expect(form.getByText('Refused by the test')).toBeVisible();
+  expect(saves).toBe(1);
+});

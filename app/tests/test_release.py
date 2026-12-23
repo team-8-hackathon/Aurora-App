@@ -81,6 +81,15 @@ def test_seed_does_not_restore_deleted_content(runner, seed_env):
     assert Testimonial.query.count() == 0
 
 
+def test_seed_does_not_restore_a_site_that_was_emptied(runner, seed_env):
+    seed(runner)
+    for model in (Blog, Topic, Testimonial, SplashParagraph):
+        model.query.delete()
+    db.session.commit()
+    seed(runner)
+    assert counts() == {**dict.fromkeys(counts(), 0), "admins": 1}
+
+
 def test_seed_keeps_changed_admin_password(runner, seed_env):
     seed(runner)
     Admin.query.one().password = "changed"

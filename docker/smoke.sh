@@ -37,7 +37,8 @@ wait_for() { # path, status
 }
 
 cleanup
-if docker run --rm "$image" >/dev/null 2>&1; then fail "starts without SECRET_KEY"; fi
+if startup=$(docker run --rm "$image" 2>&1); then fail "starts without SECRET_KEY"; fi
+grep -q 'SECRET_KEY is not set' <<<"$startup" || fail "startup error does not name SECRET_KEY"
 ok "refuses to start without settings"
 
 docker network create $net >/dev/null
